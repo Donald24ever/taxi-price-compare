@@ -18,6 +18,7 @@ export type ProviderId = "uber" | "bolt" | "zoom";
 export type PricingModel = {
   currency: string;
   currencySymbol: string;
+  decimals: number;
   baseFare: number;
   perKm: number;
   perMin: number;
@@ -36,6 +37,7 @@ export type FareEstimate = {
   providerName: string;
   currency: string;
   currencySymbol: string;
+  decimals: number;
   low: number;
   high: number;
   estimate: number;

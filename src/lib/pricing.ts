@@ -12,13 +12,18 @@ const PROVIDER_NAMES: Record<ProviderId, string> = {
   zoom: "Zoom Taxi",
 };
 
+function roundTo(value: number, decimals: number): number {
+  const f = 10 ** decimals;
+  return Math.round(value * f) / f;
+}
+
 function computeEstimate(model: PricingModel, route: RouteInfo): number {
   const raw =
     model.baseFare +
     model.perKm * route.distanceKm +
     model.perMin * route.durationMin +
     model.bookingFee;
-  return Math.max(model.minimumFare, Math.round(raw));
+  return Math.max(model.minimumFare, roundTo(raw, model.decimals));
 }
 
 export function estimateFare(
@@ -28,14 +33,15 @@ export function estimateFare(
 ): FareEstimate {
   const model = pricing.providers[providerId];
   const estimate = computeEstimate(model, route);
-  // Build a +/- 15% band to reflect surge / traffic uncertainty.
-  const low = Math.round(estimate * 0.85);
-  const high = Math.round(estimate * 1.15);
+  // +/- 15% band to reflect surge / traffic uncertainty.
+  const low = roundTo(estimate * 0.85, model.decimals);
+  const high = roundTo(estimate * 1.15, model.decimals);
   return {
     providerId,
     providerName: PROVIDER_NAMES[providerId],
     currency: model.currency,
     currencySymbol: model.currencySymbol,
+    decimals: model.decimals,
     low,
     high,
     estimate,
@@ -56,6 +62,20 @@ export function estimateAllFares(
 
 export function formatFare(estimate: FareEstimate): string {
   const fmt = (n: number) =>
-    n.toLocaleString(undefined, { maximumFractionDigits: 0 });
+    n.toLocaleString(undefined, {
+      minimumFractionDigits: estimate.decimals,
+      maximumFractionDigits: estimate.decimals,
+    });
   return `${estimate.currencySymbol}${fmt(estimate.low)} – ${estimate.currencySymbol}${fmt(estimate.high)}`;
+}
+
+export function formatAmount(
+  amount: number,
+  currencySymbol: string,
+  decimals: number,
+): string {
+  return `${currencySymbol}${amount.toLocaleString(undefined, {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  })}`;
 }

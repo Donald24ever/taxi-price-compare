@@ -12,8 +12,9 @@ Built with [Expo](https://expo.dev) + React Native + TypeScript.
 - Type-ahead address search for pickup and destination (OpenStreetMap Nominatim).
 - Real driving distance and duration from the public OSRM routing API, with a
   haversine fallback if the network request fails.
-- Per-city pricing tables for Lagos, Abuja, and Port Harcourt (easily extended
-  — see `src/data/pricing.ts`).
+- Per-city pricing tables in **GBP (£)** for London, Manchester, Birmingham,
+  Edinburgh, Glasgow, Leeds, and Bristol (easily extended — see
+  `src/data/pricing.ts`).
 - Side-by-side fare range for each provider, with the cheapest option
   highlighted.
 - One-tap deep link: opens Uber / Bolt in their native apps when installed,

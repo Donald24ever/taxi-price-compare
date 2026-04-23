@@ -1,6 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { formatFare } from "../lib/pricing";
+import { formatAmount, formatFare } from "../lib/pricing";
 import type { FareEstimate } from "../lib/types";
 
 const PROVIDER_COLORS: Record<string, { bg: string; accent: string; text: string }> = {
@@ -40,8 +40,8 @@ export function ProviderCard({ estimate, isBest, onBook }: Props) {
 
       <Text style={styles.fare}>{formatFare(estimate)}</Text>
       <Text style={styles.fareSub}>
-        Estimated · ≈ {estimate.currencySymbol}
-        {estimate.estimate.toLocaleString()}
+        Estimated · ≈{" "}
+        {formatAmount(estimate.estimate, estimate.currencySymbol, estimate.decimals)}
       </Text>
 
       <TouchableOpacity

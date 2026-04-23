@@ -18,7 +18,7 @@ import { estimateAllFares } from "../lib/pricing";
 import { openProvider } from "../lib/providers";
 import { getRoute, haversineRoute } from "../lib/routing";
 import type { FareEstimate, Place, RouteInfo } from "../lib/types";
-import { resolvePricing } from "../data/pricing";
+import { isKnownCity, resolvePricing } from "../data/pricing";
 
 export function HomeScreen() {
   const [pickup, setPickup] = useState<Place | null>(null);
@@ -178,6 +178,14 @@ export function HomeScreen() {
                 {pickupCountry ? `, ${pickupCountry}` : ""}
               </Text>
             )}
+            {!isKnownCity(pickupCity) && (
+              <View style={styles.fallbackNotice}>
+                <Text style={styles.fallbackText}>
+                  No pricing table for this city yet — showing UK/London rates
+                  as an approximation.
+                </Text>
+              </View>
+            )}
             {estimates.map((e) => (
               <ProviderCard
                 key={e.providerId}
@@ -252,6 +260,15 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   resultsCity: { fontSize: 13, color: "#6b7280", marginBottom: 12 },
+  fallbackNotice: {
+    marginBottom: 12,
+    padding: 10,
+    borderRadius: 8,
+    backgroundColor: "#fef3c7",
+    borderWidth: 1,
+    borderColor: "#fde68a",
+  },
+  fallbackText: { fontSize: 12, color: "#92400e" },
   disclaimer: {
     marginTop: 20,
     padding: 12,
