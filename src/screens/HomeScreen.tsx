@@ -28,6 +28,7 @@ export function HomeScreen() {
   const [loadingLoc, setLoadingLoc] = useState(false);
   const [loadingCompare, setLoadingCompare] = useState(false);
   const [route, setRoute] = useState<RouteInfo | null>(null);
+  const [usedHaversine, setUsedHaversine] = useState(false);
   const [estimates, setEstimates] = useState<FareEstimate[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -80,12 +81,15 @@ export function HomeScreen() {
     setEstimates(null);
     try {
       let r: RouteInfo;
+      let fallback = false;
       try {
         r = await getRoute(pickup.coords, dropoff.coords);
       } catch {
         r = haversineRoute(pickup.coords, dropoff.coords);
+        fallback = true;
       }
       setRoute(r);
+      setUsedHaversine(fallback);
       const pricing = resolvePricing(pickupCity, pickupCountry);
       const fares = estimateAllFares(pricing, r);
       setEstimates(fares);
@@ -183,6 +187,14 @@ export function HomeScreen() {
                 <Text style={styles.fallbackText}>
                   No pricing table for this city yet — showing UK/London rates
                   as an approximation.
+                </Text>
+              </View>
+            )}
+            {usedHaversine && (
+              <View style={styles.fallbackNotice}>
+                <Text style={styles.fallbackText}>
+                  Routing service unavailable — showing straight-line distance
+                  estimate instead.
                 </Text>
               </View>
             )}

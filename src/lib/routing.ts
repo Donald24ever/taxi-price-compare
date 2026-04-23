@@ -7,27 +7,35 @@ import type { Coordinates, RouteInfo } from "./types";
  */
 const OSRM = "https://router.project-osrm.org";
 
+const OSRM_TIMEOUT_MS = 6000;
+
 export async function getRoute(
   from: Coordinates,
   to: Coordinates,
 ): Promise<RouteInfo> {
   const url = `${OSRM}/route/v1/driving/${from.longitude},${from.latitude};${to.longitude},${to.latitude}?overview=false`;
-  const res = await fetch(url);
-  if (!res.ok) {
-    throw new Error(`Routing failed: ${res.status}`);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), OSRM_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) {
+      throw new Error(`Routing failed: ${res.status}`);
+    }
+    const data: {
+      code: string;
+      routes?: Array<{ distance: number; duration: number }>;
+    } = await res.json();
+    if (data.code !== "Ok" || !data.routes || data.routes.length === 0) {
+      throw new Error("No route found between those points.");
+    }
+    const r = data.routes[0];
+    return {
+      distanceKm: +(r.distance / 1000).toFixed(2),
+      durationMin: Math.round(r.duration / 60),
+    };
+  } finally {
+    clearTimeout(timer);
   }
-  const data: {
-    code: string;
-    routes?: Array<{ distance: number; duration: number }>;
-  } = await res.json();
-  if (data.code !== "Ok" || !data.routes || data.routes.length === 0) {
-    throw new Error("No route found between those points.");
-  }
-  const r = data.routes[0];
-  return {
-    distanceKm: +(r.distance / 1000).toFixed(2),
-    durationMin: Math.round(r.duration / 60),
-  };
 }
 
 /**

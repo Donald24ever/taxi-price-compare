@@ -7,6 +7,24 @@ import type { Coordinates, Place } from "./types";
  */
 const USER_AGENT = "taxi-price-compare/1.0 (https://github.com/Donald24ever/taxi-price-compare)";
 const NOMINATIM = "https://nominatim.openstreetmap.org";
+const REQUEST_TIMEOUT_MS = 8000;
+
+async function fetchWithTimeout(
+  url: string,
+  init: RequestInit = {},
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    return await fetch(url, {
+      ...init,
+      signal: controller.signal,
+      headers: { ...init.headers, Accept: "application/json" },
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export type ReverseGeocodeResult = {
   label: string;
@@ -18,8 +36,8 @@ export async function reverseGeocode(
   coords: Coordinates,
 ): Promise<ReverseGeocodeResult> {
   const url = `${NOMINATIM}/reverse?format=json&lat=${coords.latitude}&lon=${coords.longitude}&zoom=14&addressdetails=1`;
-  const res = await fetch(url, {
-    headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
+  const res = await fetchWithTimeout(url, {
+    headers: { "User-Agent": USER_AGENT },
   });
   if (!res.ok) {
     throw new Error(`Reverse geocode failed: ${res.status}`);
@@ -67,8 +85,8 @@ export async function searchPlaces(
     );
     params.set("bounded", "0");
   }
-  const res = await fetch(`${NOMINATIM}/search?${params.toString()}`, {
-    headers: { "User-Agent": USER_AGENT, Accept: "application/json" },
+  const res = await fetchWithTimeout(`${NOMINATIM}/search?${params.toString()}`, {
+    headers: { "User-Agent": USER_AGENT },
   });
   if (!res.ok) {
     throw new Error(`Search failed: ${res.status}`);
