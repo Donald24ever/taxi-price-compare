@@ -272,7 +272,7 @@ export function resolvePricing(
     );
     if (cityMatch) return cityMatch;
   }
-  if (country && /united kingdom|uk|great britain|england|scotland|wales|northern ireland/i.test(country)) {
+  if (country && /united kingdom|\buk\b|great britain|england|scotland|wales|northern ireland/i.test(country)) {
     return UK_FALLBACK;
   }
   return {

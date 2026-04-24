@@ -80,6 +80,20 @@ export function HomeScreen() {
     setError(null);
     setEstimates(null);
     try {
+      // Reverse-geocode the pickup fresh so we don't read stale city/country
+      // state if the user just changed the pickup via the search box.
+      let city = pickupCity;
+      let country = pickupCountry;
+      try {
+        const rev = await reverseGeocode(pickup.coords);
+        city = rev.city;
+        country = rev.country;
+        setPickupCity(rev.city);
+        setPickupCountry(rev.country);
+      } catch {
+        // Fall back to whatever cached values we had.
+      }
+
       let r: RouteInfo;
       let fallback = false;
       try {
@@ -90,7 +104,7 @@ export function HomeScreen() {
       }
       setRoute(r);
       setUsedHaversine(fallback);
-      const pricing = resolvePricing(pickupCity, pickupCountry);
+      const pricing = resolvePricing(city, country);
       const fares = estimateAllFares(pricing, r);
       setEstimates(fares);
     } catch (e) {

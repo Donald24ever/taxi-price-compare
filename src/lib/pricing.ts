@@ -33,9 +33,17 @@ export function estimateFare(
 ): FareEstimate {
   const model = pricing.providers[providerId];
   const estimate = computeEstimate(model, route);
-  // +/- 15% band to reflect surge / traffic uncertainty.
-  const low = roundTo(estimate * 0.85, model.decimals);
-  const high = roundTo(estimate * 1.15, model.decimals);
+  // +/- 15% band to reflect surge / traffic uncertainty, clamped to the
+  // provider's minimum fare so we never display a fare the provider would
+  // never actually charge.
+  const low = Math.max(
+    model.minimumFare,
+    roundTo(estimate * 0.85, model.decimals),
+  );
+  const high = Math.max(
+    model.minimumFare,
+    roundTo(estimate * 1.15, model.decimals),
+  );
   return {
     providerId,
     providerName: PROVIDER_NAMES[providerId],
